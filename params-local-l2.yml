@@ -1,0 +1,33 @@
+# 最小本地 L2 链：cdk-erigon sequencer + rpc + pool-manager
+# 仅用于开发/测试，不做 L1 结算、不做跨链桥接。
+# 运行: kurtosis run --enclave cdk --args-file params-local-l2.yml .
+
+deployment_stages:
+  # --- 必需：L2 链的启动依赖 ---
+  deploy_l1: true                      # 本地 L1（erigon 需连 L1 同步 GER，合约也部署在此）
+  deploy_zkevm_contracts_on_l1: true   # 部署 L1 合约并生成 genesis（erigon 启动必需）
+  deploy_databases: true               # postgres（pool_manager_db 等）
+  deploy_cdk_central_environment: true # cdk-erigon sequencer + rpc 在此 stage 内，必须开
+  deploy_cdk_erigon_node: true         # cdk-erigon-rpc + zkevm-pool-manager
+  deploy_cdk_node: false               # 不做 sequence-sender / aggregator / aggsender
+
+  # --- 裁掉：结算 / 跨链 / 证明 / OP ---
+  deploy_agglayer: false               # 不做 L1 结算/PP 验证
+  deploy_cdk_bridge_infra: false       # 不做桥接服务
+  deploy_cdk_bridge_ui: false          # 不要桥接 UI
+  deploy_optimism_rollup: false        # 不要 OP Stack
+  deploy_op_succinct: false            # 不要 op-succinct
+  deploy_l2_contracts: false           # 不在 L2 上额外部署合约
+
+args:
+  sequencer_type: erigon
+  # rollup 共识：不部署 DAC（validium 才需要）
+  consensus_contract_type: rollup
+  # 开 normalcy 跳过 zkevm-prover（最重的组件），并使用接近标准 EVM 的语义，便于本地开发
+  enable_normalcy: true
+  # normalcy 与 strict_mode 不能同时为 true
+  erigon_strict_mode: false
+  # 使用 mock verifier，不需要真实证明
+  zkevm_use_real_verifier: false
+  # 去掉默认的 test_runner 等附加服务
+  additional_services: []

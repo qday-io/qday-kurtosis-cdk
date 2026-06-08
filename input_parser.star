@@ -26,6 +26,9 @@ DEFAULT_DEPLOYMENT_STAGES = {
     # Deploy cdk-erigon node.
     # TODO: Remove this parameter to incorporate cdk-erigon inside the central environment.
     "deploy_cdk_erigon_node": True,
+    # Deploy cdk-node (sequence-sender and aggregator, or aggsender in pessimistic mode).
+    # Set to false for a local L2-only dev stack without L1 settlement.
+    "deploy_cdk_node": True,
     # Deploy Optimism rollup.
     # Note the default behavior will only deploy the OP Stack without CDK Erigon stack.
     # Setting to True will deploy the Aggkit components and Sovereign contracts as well.
