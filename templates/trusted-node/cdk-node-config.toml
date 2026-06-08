@@ -26,7 +26,11 @@ SequencerPrivateKeyPassword  = "{{.zkevm_l2_keystore_password}}"
 
 AggregatorPrivateKeyPath = "{{or .zkevm_l2_aggregator_keystore_file "/etc/cdk/aggregator.keystore"}}"
 AggregatorPrivateKeyPassword  = "{{.zkevm_l2_keystore_password}}"
-SenderProofToL1Addr = "{{.zkevm_l2_agglayer_address}}"   
+{{- if .deploy_agglayer }}
+SenderProofToL1Addr = "{{.zkevm_l2_agglayer_address}}"
+{{- else }}
+SenderProofToL1Addr = "{{.zkevm_l2_aggregator_address}}"
+{{- end }}
 polygonBridgeAddr = "{{.zkevm_bridge_address}}" 
 
 
@@ -57,7 +61,11 @@ Outputs = ["stderr"]
         RetryTime = "30s"
         VerifyProofInterval = "10s"
         GasOffset = 150000
+{{- if .deploy_agglayer }}
         SettlementBackend = "agglayer"
+{{- else }}
+        SettlementBackend = "l1"
+{{- end }}
         [Aggregator.DB]
                 Name = "{{.aggregator_db.name}}"
                 User = "{{.aggregator_db.user}}"

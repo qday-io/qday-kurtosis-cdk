@@ -1,0 +1,31 @@
+# Validium 链（cdk-erigon），不部署 Agglayer，不部署跨链桥服务。
+# aggregator 直连 L1 结算（SettlementBackend = "l1"，由模板根据 deploy_agglayer 自动切换）。
+# 运行: kurtosis run --enclave cdk --args-file params-validium-no-agglayer.yml .
+
+deployment_stages:
+  # --- L1 + 合约 + 数据库 ---
+  deploy_l1: true                      # 本地 L1（erigon 同步 GER、合约部署于此）
+  deploy_zkevm_contracts_on_l1: true   # 部署 L1 合约（含 PolygonValidiumEtrog + PolygonDataCommittee）并生成 genesis
+  deploy_databases: true               # postgres（aggregator/prover/dac/pool_manager 等库）
+
+  # --- L2 核心（Validium）---
+  deploy_cdk_central_environment: true # cdk-node(sequence-sender+aggregator) + zkevm-prover + zkevm-dac
+  deploy_cdk_erigon_node: true         # cdk-erigon-rpc + zkevm-pool-manager（sequencer 在 central env 内）
+
+  # --- 裁剪掉的组件 ---
+  deploy_agglayer: false               # 不部署 agglayer / agglayer-prover；结算改为直连 L1
+  deploy_cdk_bridge_infra: false       # 不部署 zkevm-bridge-service
+  deploy_cdk_bridge_ui: false          # 不部署 bridge UI / 反向代理
+
+  # --- 其它保持关闭 ---
+  deploy_optimism_rollup: false
+  deploy_op_succinct: false
+  deploy_l2_contracts: false
+
+args:
+  # Validium 模式：链下 DA + DAC（部署 zkevm-dac，共识合约 PolygonValidiumEtrog）
+  consensus_contract_type: cdk_validium
+  # 新栈：cdk-erigon 作为 sequencer，cdk-node 作为 sequence-sender + aggregator
+  sequencer_type: erigon
+  # 去掉默认 test_runner 等附加服务
+  additional_services: []
